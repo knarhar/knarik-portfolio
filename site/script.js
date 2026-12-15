@@ -1,4 +1,8 @@
-// Fade sections in as they scroll into view
+// Headings start hidden only once this script runs (styles.css: .js .reveal),
+// so if it fails to load the whole page still shows.
+document.documentElement.classList.add('js');
+
+// Fade section headings in as they scroll into view
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (entry.isIntersecting) {
@@ -60,13 +64,20 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 // Stacking project cards: each card sticks 16px lower than the previous one and
 // dims as the next card slides over it, leaving an even 16px edge of every card.
+// Only from 768px up (matches styles.css); on phones the cards scroll normally.
 const cards = [...document.querySelectorAll('.project-stack .project')];
+const deckQuery = window.matchMedia('(min-width: 768px)');
 const STACK_TOP = 96;
 const STACK_STEP = 16;
 let stickyTops = [];
 let offsets = cards.map(() => 0);
 
 function layoutCards() {
+  if (!deckQuery.matches) {
+    cards.forEach((card) => ['--top', '--p', '--y', '--clip'].forEach((v) => card.style.removeProperty(v)));
+    offsets = cards.map(() => 0);
+    return;
+  }
   stickyTops = cards.map((card, i) => {
     // A card taller than the space left would hide its bottom while stuck,
     // so it sticks higher and slides down into the deck once it is covered.
@@ -78,6 +89,7 @@ function layoutCards() {
 }
 
 function updateCards() {
+  if (!deckQuery.matches) return;
   // Read everything first: where each card sits without our transform.
   const layoutTops = cards.map((card, i) => card.getBoundingClientRect().top - offsets[i]);
   const last = cards.length - 1;

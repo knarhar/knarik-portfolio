@@ -35,6 +35,20 @@ ul { padding: 0; list-style: none; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
 
+.skip-link {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 100;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #0a0a0b;
+  font-weight: 500;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible { transform: none; outline-color: var(--text); }
+
 .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 
 /* Shared bits */
@@ -70,6 +84,10 @@ ul { padding: 0; list-style: none; }
 .btn-ghost { border: 1px solid var(--border); color: var(--text); }
 .btn-ghost:hover { border-color: var(--muted); }
 .btn-sm { min-height: 44px; padding: 8px 16px; font-size: 14px; }
+/* Phones: the section links win the space; "Contact" stands in for the button
+   and the brand keeps only its dot. */
+.nav .btn-sm { display: none; }
+.brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .arrow { transition: transform 0.3s var(--ease); }
 .btn:hover .arrow, .list a:hover .arrow { transform: translate(4px, -4px); }
 
@@ -88,7 +106,7 @@ ul { padding: 0; list-style: none; }
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 4px 4px 16px;
+  padding: 4px;
   background: rgba(20, 20, 22, 0.8);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -99,19 +117,24 @@ ul { padding: 0; list-style: none; }
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-right: 8px;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 16px;
 }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-.nav-links { position: relative; display: none; gap: 4px; }
+.nav-links { position: relative; display: flex; gap: 0; }
 .nav-links a {
   position: relative;
   z-index: 1;
-  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px;
   border-radius: 999px;
-  font-size: 16px;
+  font-size: 14px;
   color: var(--muted);
   transition: color 0.4s var(--ease);
 }
@@ -209,7 +232,7 @@ ul { padding: 0; list-style: none; }
   letter-spacing: -0.01em;
 }
 .display span { display: block; }
-.outline { color: transparent; -webkit-text-stroke: 1px #a1a1aa; }
+.outline { color: transparent; -webkit-text-stroke: 1px var(--text); }
 
 .hero-bottom { display: grid; gap: 32px; margin-top: 48px; }
 .lead { max-width: 60ch; font-size: 16px; color: var(--muted); }
@@ -266,29 +289,15 @@ ul { padding: 0; list-style: none; }
    covers this one) and --clip (the part hidden under the next card). */
 .project-stack { margin-bottom: 24px; }
 .project {
-  --p: 0;
-  position: sticky;
-  top: var(--top, 96px);
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 32px 24px;
-  margin-bottom: 32px;
-  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.5);
-  transform: translateY(var(--y, 0px));
-  clip-path: inset(0 0 var(--clip, 0px) 0 round var(--radius));
+  margin-bottom: 16px;
   transition: border-color 0.4s var(--ease);
 }
 .project:last-child { margin-bottom: 0; }
-.project::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--bg);
-  opacity: calc(var(--p) * 0.7);
-  pointer-events: none;
-}
 .project:hover { border-color: #3a3a40; }
 .project-head { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
 .year { margin-left: auto; font-size: 14px; color: var(--muted); }
@@ -460,23 +469,57 @@ ul { padding: 0; list-style: none; }
   user-select: none;
 }
 
-/* Scroll reveal */
-.reveal {
+/* Scroll reveal: headings only, and only hidden once script.js has run
+   (it adds .js to <html>), so the page still reads if the script fails. */
+.js .reveal {
   opacity: 0;
   transform: translateY(24px);
   transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
 }
-.reveal.in { opacity: 1; transform: none; }
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* Narrow phones (under 360px): tighter nav so it fits inside the screen */
+@media (max-width: 359px) {
+  .nav { gap: 4px; }
+  .nav-links a { padding: 8px 6px; }
+}
 
 /* Tablet */
 @media (min-width: 768px) {
   .container { padding: 0 40px; }
-  .nav-links { display: flex; }
+  .nav-links { gap: 4px; }
+  .nav-links a { padding: 8px 16px; font-size: 16px; }
+  .nav .btn-sm { display: inline-flex; }
+  .brand-name { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .nav { padding: 4px 4px 4px 16px; }
+  .brand { margin-right: 8px; min-width: 0; }
   .display { font-size: 64px; }
   .title { font-size: 48px; }
   .lead { font-size: 20px; }
   .blob { right: -8%; width: 64vw; height: 64vw; }
-  .project { padding: 48px; }
+  /* The deck only runs where cards fit the screen; on phones they scroll normally. */
+  .project {
+    --p: 0;
+    position: sticky;
+    top: var(--top, 96px);
+    padding: 48px;
+    margin-bottom: 32px;
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.5);
+    transform: translateY(var(--y, 0px));
+    clip-path: inset(0 0 var(--clip, 0px) 0 round var(--radius));
+  }
+  .project::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--bg);
+    opacity: calc(var(--p) * 0.7);
+    pointer-events: none;
+  }
+  /* Keyboard focus inside a covered card: lift it above the deck so the focused link shows. */
+  .project:has(:focus-visible) { z-index: 2; clip-path: none; }
+  .project:has(:focus-visible)::after { opacity: 0; }
   .project-title { font-size: 32px; }
   .shots { grid-template-columns: repeat(2, 1fr); gap: 16px; }
   .cards { grid-template-columns: repeat(2, 1fr); }
@@ -504,5 +547,5 @@ ul { padding: 0; list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal { opacity: 1; transform: none; }
+  .js .reveal { opacity: 1; transform: none; }
 }
